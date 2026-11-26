@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2d263c">
+  <title>Living Game</title>
+  <link rel="stylesheet" href="market.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="top">
+      <div class="brand">
+        <span class="mark"><canvas id="mark" width="22" height="28" aria-hidden="true"></canvas></span>
+        <h1>Living Game</h1>
+      </div>
+      <div class="top-actions">
+        <button id="bagJump" class="wallet" aria-label="View your satchel">
+          <canvas id="coinIcon" width="14" height="14" aria-hidden="true"></canvas><b id="balance">6 coins</b>
+        </button>
+        <button id="configure" aria-haspopup="dialog">Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div>
+        <h2>Market square</h2>
+        <p>Tap a neighbor to talk. Tap the ground to walk.</p>
+      </div>
+      <span class="glints" aria-hidden="true"><i></i><i></i><i></i></span>
+      <details class="help" id="gameHelp">
+        <summary>How to play</summary>
+        <div class="guide">
+          <h3>Try a trade with Nell</h3>
+          <ol>
+            <li>Choose <b>Nell</b> and ask about the honey cake.</li>
+            <li>Pick <b>Swap my orchard apple</b> to make the trade.</li>
+            <li>Leave, then visit Nell again. Ask <b>“What did I give you?”</b></li>
+          </ol>
+          <p>On a keyboard, walk with the arrow keys or WASD, run with Shift, and talk with E. Press Esc to leave a chat.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="game-layout">
+      <section class="play" aria-label="Market square">
+        <div class="square">
+          <canvas id="world" width="480" height="304" tabindex="0" aria-label="Market square. Tap a neighbor to talk or use the neighbor list. Tap the ground or use the arrow keys to walk."></canvas>
+          <span id="dayPhase" aria-label="Time of day">Morning</span>
+          <span id="pauseCover" hidden>Game paused</span>
+          <button id="pause" type="button" aria-pressed="false">Pause</button>
+        </div>
+        <div class="toolbar">
+          <div id="ambient">
+            <span class="chat-icon" aria-hidden="true"></span>
+            <div><b id="ambientTitle">In the square</b><p id="ambientLine">The shop is open. Nell is setting out the last honey cake.</p></div>
+          </div>
+          <button id="talk" class="action" aria-keyshortcuts="E">Talk</button>
+        </div>
+      </section>
+
+      <div class="counter">
+        <section id="directory" class="panel">
+          <h2>Meet the neighbors</h2>
+          <p class="hint">Pick someone to visit.</p>
+          <div id="roster"></div>
+        </section>
+
+        <section id="conversation" class="panel" aria-label="Conversation" hidden>
+          <div class="who">
+            <span id="portraitBox"><canvas id="portrait" width="32" height="34" aria-hidden="true"></canvas></span>
+            <div><h2 id="sceneTitle"></h2><small id="role"></small><small id="activity"></small></div>
+            <button id="leave" aria-label="Leave conversation">Leave</button>
+          </div>
+          <div id="chatLog" role="log" aria-label="Earlier in this conversation" aria-live="off"></div>
+          <p id="said" hidden></p>
+          <p id="speech" aria-live="polite"></p>
+          <small id="replyState" role="status"></small>
+          <div id="offer" hidden></div>
+          <div id="choices" role="group" aria-label="Conversation choices"></div>
+          <form id="sayForm">
+            <label class="sr" for="words">Your own reply</label>
+            <input id="words" placeholder="Write your own reply…" maxlength="240" autocomplete="off">
+            <button id="send">Say</button>
+          </form>
+        </section>
+
+        <section id="satchel" class="panel" tabindex="-1" aria-labelledby="bagTitle">
+          <div class="section-title">
+            <h2 id="bagTitle"><span class="bag-icon" aria-hidden="true"></span>Your satchel</h2>
+            <span id="bagCoins"></span>
+          </div>
+          <ul id="inventory" aria-label="Items in your satchel"></ul>
+        </section>
+
+        <details id="journal" class="journal panel">
+          <summary><span class="book-icon" aria-hidden="true"></span><span>Town journal</span><small id="journalTotal"></small></summary>
+          <div class="pages">
+            <label for="pair">Whose conversations?</label>
+            <select id="pair"></select>
+            <h3 id="memoryCount"></h3>
+            <p id="memoryHint"></p>
+            <ol id="history"></ol>
+          </div>
+        </details>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="section-title"><h2 id="settingsTitle">Settings</h2><button id="closeSettings">Close</button></div>
+    <p id="setupInfo">Connections last until you disconnect or restart the game server. Keys stay in the local server’s memory.</p>
+
+    <form id="googleForm">
+      <div class="section-title"><h3>Gemini dialogue</h3><span id="googleState">Off</span></div>
+      <p id="vertexProject" hidden></p>
+      <div id="studioFields">
+        <label>Model ID<input id="modelId" value="gemini-flash-latest" required spellcheck="false"></label>
+        <label>Google AI Studio API key<input id="googleKey" type="password" autocomplete="off" required></label>
+      </div>
+      <p>Gemini writes the neighbors’ replies using your Google account. It receives the conversation, game facts, and relevant memories.</p>
+      <label class="check"><input type="checkbox" id="vision"> Include a picture of the square with each reply</label>
+      <label class="check"><input type="checkbox" id="ambientAI" checked> Let neighbors use AI for up to three chats with each other per session</label>
+      <button type="button" id="moreChats" hidden>Allow three more neighbor chats</button>
+      <button type="submit">Connect Gemini</button>
+      <button type="button" id="stopGoogle" hidden>Disconnect</button>
+    </form>
+
+    <form id="brainForm">
+      <div class="section-title"><h3>Living Brain memory</h3><span id="brainState">Off</span></div>
+      <p>Living Brain saves new conversations so neighbors can remember them on later visits.</p>
+      <label>Living Brain API key<input id="brainKey" type="password" autocomplete="off" required></label>
+      <p id="creditHelp" hidden>Add prepaid credit to your Living Brain account, then retry to send this browser’s saved conversations.</p>
+      <button type="button" id="retryBrain" hidden>Retry memory sync</button>
+      <button type="submit">Connect Living Brain</button>
+      <button type="button" id="stopBrain" hidden>Disconnect</button>
+    </form>
+    <p id="setupResult" role="status"></p>
+    <div class="service-status"><span id="mode">Scripted dialogue · Local memory</span><span id="sync" role="status"></span></div>
+  </dialog>
+  <script defer src="stories.js"></script>
+  <script defer src="town-day.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="connections.js"></script>
+  <script defer src="game.js"></script>
+</body>
+</html>
